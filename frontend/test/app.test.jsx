@@ -14,13 +14,15 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 function fillAndSubmit() {
   fireEvent.change(screen.getByLabelText('Client requirements'), { target: { value: 'Build a responsive website for a photography business.' } });
-  fireEvent.click(screen.getByRole('button', { name: /analyze requirements/i }));
+  const submit = screen.getAllByRole('button', { name: /analyze brief/i }).find((button) => button.className.includes('primary-button'));
+  fireEvent.click(submit);
 }
 
 describe('analyzer form', () => {
   it('requires a non-empty minimum-length requirement', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /analyze requirements/i }));
+    const submit = screen.getAllByRole('button', { name: /analyze brief/i }).find((button) => button.className.includes('primary-button'));
+    fireEvent.click(submit);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -28,10 +30,10 @@ describe('analyzer form', () => {
     let resolve;
     fetch.mockReturnValue(new Promise((r) => { resolve = r; }));
     render(<App />); fillAndSubmit();
-    expect(screen.getByRole('button', { name: 'Analyzing…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Thinking…' })).toBeDisabled();
     resolve({ ok: true, json: async () => success });
     expect(await screen.findByText('A portfolio website project.')).toBeInTheDocument();
-    expect(screen.getByText('75%')).toBeInTheDocument();
+    expect(screen.getByText('75', { exact: true })).toBeInTheDocument();
     expect(screen.getByText('Budget')).toBeInTheDocument();
     expect(screen.getByText('Build site')).toBeInTheDocument();
     expect(screen.getByText('Launch')).toBeInTheDocument();
